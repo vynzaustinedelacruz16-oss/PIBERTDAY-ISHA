@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#160b17">
+  <meta name="description" content="A little animated flower garden and birthday wish for Isha.">
+  <title>Happy Birthday, Isha!</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #160b17;
+      color: #fff7fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 35%, rgb(174 62 126 / 24%), transparent 58%),
+        radial-gradient(ellipse at 12% 85%, rgb(103 41 92 / 25%), transparent 45%),
+        #160b17;
+    }
+
+    main {
+      width: min(100% - 32px, 1000px);
+      margin: 0 auto;
+      padding: clamp(42px, 8vh, 84px) 0 36px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: #e6a8ce;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      font-weight: 500;
+      letter-spacing: -0.045em;
+      line-height: 1.08;
+      text-wrap: balance;
+      background: linear-gradient(110deg, #fff5fb 12%, #f6b6d6 54%, #ed8fc4 94%);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro {
+      margin: 18px 0 34px;
+      color: #d3c4d2;
+      font-size: clamp(0.98rem, 2.5vw, 1.12rem);
+      line-height: 1.7;
+    }
+
+    .garden {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgb(255 221 239 / 14%);
+      border-radius: 22px;
+      background:
+        radial-gradient(ellipse at 50% 56%, rgb(174 62 126 / 23%), transparent 58%),
+        linear-gradient(145deg, #21111f, #130d17 72%);
+      box-shadow: 0 28px 90px rgb(0 0 0 / 38%), 0 0 70px rgb(225 93 164 / 14%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: clamp(310px, 58vw, 570px);
+      image-rendering: auto;
+    }
+
+    .garden-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      border-top: 1px solid rgb(255 221 239 / 10%);
+      color: #cbb9cb;
+      font-size: 0.82rem;
+    }
+
+    .garden-footer p {
+      margin: 0;
+    }
+
+    button {
+      min-width: 84px;
+      padding: 8px 13px;
+      border: 1px solid rgb(255 221 239 / 24%);
+      border-radius: 999px;
+      background: rgb(255 255 255 / 5%);
+      color: #fff7fb;
+      font: inherit;
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    button:hover {
+      border-color: rgb(255 221 239 / 55%);
+      background: rgb(255 255 255 / 10%);
+    }
+
+    button:focus-visible {
+      outline: 2px solid #f6b6d6;
+      outline-offset: 3px;
+    }
+
+    .signoff {
+      margin: 25px 0 0;
+      color: #e4a9cd;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.08rem;
+      font-style: italic;
+    }
+
+    @media (max-width: 520px) {
+      main {
+        width: min(100% - 20px, 1000px);
+      }
+
+      .garden {
+        border-radius: 16px;
+      }
+
+      .garden-footer {
+        padding: 12px;
+        font-size: 0.75rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">A little garden, just for you</p>
+    <h1>Happy Birthday, Isha!</h1>
+    <p class="intro">Wishing you a day filled with love, laughter, and all the little things that make you smile.</p>
+
+    <section class="garden" aria-label="Animated bouquet of flowers and floating hearts">
+      <canvas id="garden" role="img" aria-label="A pink animated bouquet with twinkling flowers and hearts">
+        An animated pink bouquet of flowers, made for Isha.
+      </canvas>
+      <div class="garden-footer">
+        <p>Made with love for Isha <span aria-hidden="true">♥</span></p>
+        <button id="pause" type="button" aria-pressed="false">Pause</button>
+      </div>
+    </section>
+    <p class="signoff">Hope your year is as wonderful as you are.</p>
+  </main>
+
+  <script>
+    "use strict";
+
+    const FPS = 24;
+    const SPIN_SPEED = 0.6;
+    const TILT = 0.30;
+    const CAM_DIST = 4.0;
+    const PIVOT_Y = 0.2;
+    const MESSAGE = "Happy Birthday, Isha! ♥";
+    const HINT = "made with love for Isha";
+    const HEART_COLORS = [161, 197, 204, 205, 211, 218];
+    const SHADE = ".:-=+*%@";
+    const PETAL_SHADE = "+*#%";
+    const PALETTES = {
+      white: [225, 218, 231, 255, 254, 231],
+      pink: [125, 162, 168, 205, 211, 218, 225],
+      red: [89, 125, 161, 168, 205, 211, 218],
+      purple: [90, 126, 162, 168, 205, 211, 225],
+      yellow: [161, 168, 205, 211, 218, 225],
+      orange: [125, 161, 168, 205, 211, 218],
+      gold: [162, 168, 211, 225, 231],
+      dark: [89, 125, 161, 168, 205],
+      greens: [22, 28, 28, 34, 35, 71, 77, 114],
+      paper: [89, 125, 161, 168, 205, 211, 218],
+      ribbon: [125, 161, 168, 205, 211, 218]
+    };
+    const DISC_TYPES = [
+      [PALETTES.white, PALETTES.gold, 13],
+      [PALETTES.pink, PALETTES.gold, 8],
+      [PALETTES.red, PALETTES.dark, 6],
+      [PALETTES.purple, PALETTES.gold, 7],
+      [PALETTES.yellow, PALETTES.dark, 12],
+      [PALETTES.orange, PALETTES.dark, 9]
+    ];
+    const TULIP_COLORS = [PALETTES.red, PALETTES.pink, PALETTES.yellow];
+    const LIGHT = (() => {
+      const v = [-0.45, 0.6, 0.66];
+      const m = Math.hypot(...v);
+      return v.map(n => n / m);
+    })();
+
+    function seededRandom(seed) {
+      let state = seed >>> 0;
+      return () => {
+        state += 0x6D2B79F5;
+        let value = state;
+        value = Math.imul(value ^ (value >>> 15), value | 1);
+        value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randomBetween(random, min, max) {
+      return min + random() * (max - min);
+    }
+
+    function norm(v) {
+      const m = Math.hypot(v[0], v[1], v[2]) || 1;
+      return [v[0] / m, v[1] / m, v[2] / m];
+    }
+
+    function cross(a, b) {
+      return [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+      ];
+    }
+
+    function add(p, d, k) {
+      return [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k];
+    }
+
+    function buildScene() {
+      const random = seededRandom(21);
+      const points = [];
+      const neck = [0, -0.12, 0];
+      const center = [0, 0.12, 0];
+      const heads = [];
+      const golden = Math.PI * (3 - Math.sqrt(5));
+
+      for (let i = 0; i < 10; i++) {
+        const el = (88 - 60 * Math.sqrt(i / 9)) * Math.PI / 180;
+        const az = i * golden;
+        const direction = [
+          Math.cos(el) * Math.cos(az),
+          Math.sin(el),
+          Math.cos(el) * Math.sin(az)
+        ];
+        heads.push([add(center, direction, 0.64 * randomBetween(random, 0.92, 1.05)), norm(direction)]);
+      }
+
+      const flowers = [];
+      let discIndex = 0;
+      for (let index = 0; index < heads.length; index++) {
+        const [position, axis] = heads[index];
+        const base = add(position, axis, -0.03);
+        for (let j = 0; j < 70; j++) {
+          const t = j / 69;
+          const p = [
+            base[0] + (neck[0] - base[0]) * t,
+            base[1] + (neck[1] - base[1]) * t,
+            base[2] + (neck[2] - base[2]) * t
+          ];
+          points.push([p[0], p[1], p[2], axis[0], 0, axis[2], PALETTES.greens, -0.15, true, null]);
+        }
+
+        if (index === 3 || index === 8) {
+          const tulipIndex = index === 3 ? 0 : 1;
+          flowers.push([position, "tulip", TULIP_COLORS[tulipIndex], null, 0, 0.15, randomBetween(random, 0, 6.28)]);
+        } else {
+          const [petals, centerColors, petalCount] = DISC_TYPES[discIndex % DISC_TYPES.length];
+          discIndex++;
+          flowers.push([position, "disc", petals, centerColors, petalCount,
+            randomBetween(random, 0.16, 0.18), randomBetween(random, 0, 6.28)]);
+        }
+      }
+
+      for (let i = 0; i < 8; i++) {
+        const angle = (i + 0.4) / 8 * 2 * Math.PI;
+        const c = Math.cos(angle);
+        const s = Math.sin(angle);
+        const base = [0.26 * c, 0.30, 0.26 * s];
+        const direction = norm([c, 0.15, s]);
+        const side = [-s, 0, c];
+        const normal = norm(cross(side, direction));
+        for (let ti = 0; ti < 32; ti++) {
+          const t = ti / 31;
+          for (let wi = -5; wi <= 5; wi++) {
+            const w = wi / 5;
+            const curl = 0.025 * w * w;
+            const p = [
+              base[0] + direction[0] * 0.30 * t + side[0] * 0.07 * Math.sin(Math.PI * t) * w + normal[0] * curl,
+              base[1] + direction[1] * 0.30 * t - 0.10 * t * t + normal[1] * curl,
+              base[2] + direction[2] * 0.30 * t + side[2] * 0.07 * Math.sin(Math.PI * t) * w + normal[2] * curl
+            ];
+            points.push([p[0], p[1], p[2], normal[0], normal[1], normal[2],
+              PALETTES.greens, wi === 0 ? -0.25 : 0, true, null]);
+          }
+        }
+      }
+
+      const y0 = -0.20;
+      const y1 = 0.30;
+      const r0 = 0.06;
+      const r1 = 0.36;
+      const slope = (r1 - r0) / (y1 - y0);
+      for (let i = 0; i < 50; i++) {
+        const t = i / 49;
+        const radius = r0 + (r1 - r0) * t;
+        const count = Math.max(8, Math.floor(170 * radius));
+        for (let j = 0; j < count; j++) {
+          const phase = (j + random()) / count * 2 * Math.PI;
+          const c = Math.cos(phase);
+          const s = Math.sin(phase);
+          let y = y0 + (y1 - y0) * t;
+          if (t > 0.9) y += 0.03 * Math.sin(9 * phase);
+          const fold = 0.3 * (Math.abs(Math.sin(5 * phase)) - 0.6);
+          const normal = norm([c, -slope, s]);
+          points.push([radius * c, y, radius * s, normal[0], normal[1], normal[2],
+            PALETTES.paper, fold, false, null]);
+        }
+      }
+
+      for (let i = 0; i < 7; i++) {
+        const angle = i / 7 * 2 * Math.PI;
+        const sx = 0.025 * Math.cos(angle);
+        const sz = 0.025 * Math.sin(angle);
+        for (let j = 0; j < 40; j++) {
+          const t = j / 39;
+          points.push([sx * (1 + 1.2 * t), -0.20 - 0.30 * t, sz * (1 + 1.2 * t),
+            Math.cos(angle), 0, Math.sin(angle), PALETTES.greens, -0.1, true, null]);
+        }
+      }
+
+      const by = -0.12;
+      const br = r0 + slope * (by - y0) + 0.01;
+      for (let j = 0; j < 90; j++) {
+        const phase = j / 90 * 2 * Math.PI;
+        for (const dy of [-0.012, 0, 0.012]) {
+          points.push([br * Math.cos(phase), by + dy, br * Math.sin(phase),
+            Math.cos(phase), 0, Math.sin(phase), PALETTES.ribbon, 0, false, null]);
+        }
+      }
+      const knot = [0, by, br + 0.01];
+      for (const side of [-1, 1]) {
+        for (let j = 0; j < 70; j++) {
+          const angle = j / 70 * 2 * Math.PI;
+          const lx = side * (0.07 + 0.07 * Math.cos(angle));
+          const ly = 0.04 * Math.sin(angle) + 0.02 * (0.07 + 0.07 * Math.cos(angle)) / 0.14;
+          for (const fill of [1, 0.7]) {
+            points.push([knot[0] + lx * fill, knot[1] + ly * fill, knot[2] + 0.01,
+              side * 0.3, 0.2, 0.93, PALETTES.ribbon, 0.1, true, null]);
+          }
+        }
+        for (let j = 0; j < 30; j++) {
+          const t = j / 29;
+          points.push([knot[0] + side * 0.06 * t, knot[1] - 0.15 * t, knot[2] + 0.015,
+            side * 0.2, 0, 0.98, PALETTES.ribbon, -0.05 + 0.05 * Math.sin(t * 9), true, null]);
+        }
+      }
+      for (const dx of [-0.01, 0, 0.01]) {
+        points.push([dx, by, knot[2] + 0.02, 0, 0, 1, PALETTES.ribbon, 0.2, true, "@"]);
+      }
+
+      const babies = [];
+      for (let i = 0; i < 90; i++) {
+        const angle = randomBetween(random, 0, 2 * Math.PI);
+        const elevation = randomBetween(random, 0.3, 1.4);
+        const radius = randomBetween(random, 0.40, 0.58);
+        babies.push([
+          radius * Math.cos(angle) * Math.cos(elevation),
+          center[1] + radius * Math.sin(elevation),
+          radius * Math.sin(angle) * Math.cos(elevation),
+          randomBetween(random, 0, 6.28)
+        ]);
+      }
+
+      const sparkles = [];
+      for (let i = 0; i < 30; i++) {
+        const angle = randomBetween(random, 0, 2 * Math.PI);
+        const radius = randomBetween(random, 0.75, 0.95);
+        sparkles.push([
+          radius * Math.cos(angle),
+          randomBetween(random, -0.3, 1.0),
+          radius * Math.sin(angle),
+          randomBetween(random, 0, 6.28),
+          randomBetween(random, 1.5, 4.0)
+        ]);
+      }
+      return { points, flowers, babies, sparkles };
+    }
+
+    function ansiColor(index) {
+      const basic = [
+        [0, 0, 0], [128, 0, 0], [0, 128, 0], [128, 128, 0],
+        [0, 0, 128], [128, 0, 128], [0, 128, 128], [192, 192, 192],
+        [128, 128, 128], [255, 0, 0], [0, 255, 0], [255, 255, 0],
+        [0, 0, 255], [255, 0, 255], [0, 255, 255], [255, 255, 255]
+      ];
+      if (index < 16) return `rgb(${basic[index].join(",")})`;
+      if (index < 232) {
+        const levels = [0, 95, 135, 175, 215, 255];
+        const n = index - 16;
+        return `rgb(${levels[Math.floor(n / 36)]},${levels[Math.floor(n / 6) % 6]},${levels[n % 6]})`;
+      }
+      const gray = 8 + (index - 232) * 10;
+      return `rgb(${gray},${gray},${gray})`;
+    }
+
+    const canvas = document.getElementById("garden");
+    const context = canvas.getContext("2d");
+    const pauseButton = document.getElementById("pause");
+    const scene = buildScene();
+    const randomHearts = Math.random;
+    let hearts = [];
+    let columns = 0;
+    let rows = 0;
+    let cellWidth = 0;
+    let cellHeight = 0;
+    let fontSize = 14;
+    let lastFrame = 0;
+    let lastTime = 0;
+    let elapsed = 0;
+    let paused = false;
+    let animationId = 0;
+    let colorCache = new Map();
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fontSize = Math.max(10, Math.min(15, rect.height / 34));
+      context.font = `${fontSize}px "Courier New", monospace`;
+      cellWidth = context.measureText("M").width;
+      cellHeight = fontSize * 1.22;
+      columns = Math.max(20, Math.floor(rect.width / cellWidth) - 1);
+      rows = Math.max(12, Math.floor(rect.height / cellHeight));
+      colorCache = new Map();
+    }
+
+    function updateHearts(dt) {
+      while (hearts.length < 18) {
+        hearts.push([
+          randomHearts(),
+          1 + randomHearts(),
+          randomBetween(randomHearts, 0.03, 0.08),
+          randomBetween(randomHearts, 0, 6.28),
+          HEART_COLORS[Math.floor(randomHearts() * HEART_COLORS.length)]
+        ]);
+      }
+      for (const heart of hearts) {
+        heart[1] -= heart[2] * dt;
+        if (heart[1] < 0) {
+          heart[0] = randomHearts();
+          heart[1] = 1;
+          heart[4] = HEART_COLORS[Math.floor(randomHearts() * HEART_COLORS.length)];
+        }
+      }
+    }
+
+    function render(t) {
+      const chars = Array.from({ length: rows }, () => Array(columns).fill(" "));
+      const colors = Array.from({ length: rows }, () => new Int16Array(columns));
+      const zbuf = Array.from({ length: rows - 2 }, () => new Float32Array(columns).fill(-1e9));
+      const viewRows = rows - 2;
+      const scale = Math.max(1, Math.min((viewRows - 2) / 1.45, (columns - 2) / 2.7));
+      const sxScale = scale * 2;
+      const cx = columns / 2;
+      const cy = 1 + 0.78 * scale;
+      const angle = t * SPIN_SPEED;
+      const ca = Math.cos(angle);
+      const sa = Math.sin(angle);
+      const ct = Math.cos(TILT);
+      const st = Math.sin(TILT);
+
+      function project(x, y, z) {
+        const xr = x * ca - z * sa;
+        const zr = x * sa + z * ca;
+        const yp = y - PIVOT_Y;
+        const yt = yp * ct - zr * st;
+        const zt = yp * st + zr * ct;
+        const f = CAM_DIST / (CAM_DIST - zt);
+        return [Math.trunc(cx + xr * f * sxScale), Math.trunc(cy - yt * f * scale), zt];
+      }
+
+      function projectFlower(x, y, z) {
+        const xr = x * ca - z * sa;
+        const zr = x * sa + z * ca;
+        const yp = y - PIVOT_Y;
+        const yt = yp * ct - zr * st;
+        const zt = yp * st + zr * ct;
+        const f = CAM_DIST / (CAM_DIST - zt);
+        return [cx + xr * f * sxScale, cy - yt * f * scale, zt, f];
+      }
+
+      function plot(col, row, z, character, color) {
+        if (row >= 0 && row < viewRows && col >= 0 && col < columns && z > zbuf[row][col]) {
+          zbuf[row][col] = z;
+          chars[row][col] = character;
+          colors[row][col] = color;
+        }
+      }
+
+      for (const [x, y, , phase, color] of hearts) {
+        const col = ((Math.trunc((x + 0.015 * Math.sin(t * 1.2 + phase)) * columns) % columns) + columns) % columns;
+        plot(col, Math.trunc(y * viewRows), -50, "♥", color);
+      }
+
+      for (const [x, y, z, nx, ny, nz, palette, tone, twoSided, override] of scene.points) {
+        const [col, row, zt] = project(x, y, z);
+        const nxr = nx * ca - nz * sa;
+        const nzr = nx * sa + nz * ca;
+        const nyt = ny * ct - nzr * st;
+        const nzt = ny * st + nzr * ct;
+        let dot = nxr * LIGHT[0] + nyt * LIGHT[1] + nzt * LIGHT[2];
+        if (twoSided && dot < 0) dot = -dot * 0.55;
+        let brightness = 0.25 + 0.75 * Math.max(0, dot) + tone;
+        brightness = Math.min(0.999, Math.max(0, brightness));
+        const character = override === "P"
+          ? PETAL_SHADE[Math.floor(brightness * PETAL_SHADE.length)]
+          : override || SHADE[Math.floor(brightness * SHADE.length)];
+        plot(col, row, zt, character, palette[Math.floor(brightness * palette.length)]);
+      }
+
+      for (const [position, kind, palette, centerPalette, petalCount, radius, seed] of scene.flowers) {
+        const [fx, fy, zt, f] = projectFlower(position[0], position[1], position[2]);
+        const rx = radius * f * sxScale;
+        const ry = radius * f * scale;
+        const dim = -0.4 * (1 - Math.min(1, Math.max(0, (zt + 0.6) / 1.2)));
+        const rotation = seed + angle * 0.7;
+
+        for (let row = Math.trunc(fy - ry) - 1; row < Math.trunc(fy + ry) + 2; row++) {
+          const dy = (row + 0.5 - fy) / ry;
+          for (let col = Math.trunc(fx - rx) - 1; col < Math.trunc(fx + rx) + 2; col++) {
+            const dx = (col + 0.5 - fx) / rx;
+            if (kind === "disc") {
+              const distance = Math.sqrt(dx * dx + dy * dy);
+              if (distance > 1) continue;
+              if (distance < 0.3) {
+                let brightness = 0.55 - 0.35 * dx - 0.35 * dy + dim;
+                brightness = Math.min(0.999, Math.max(0, brightness));
+                plot(col, row, zt + 0.06, distance < 0.17 ? "@" : "o",
+                  centerPalette[Math.floor(brightness * centerPalette.length)]);
+                continue;
+              }
+              const phase = Math.atan2(dy, dx);
+              const reach = 0.32 + 0.68 * Math.abs(Math.cos(petalCount * (phase + rotation) / 2)) ** 0.7;
+              if (distance > reach) continue;
+              const edge = distance > reach - 0.14 ? -0.22 : 0;
+              let brightness = 0.62 - 0.22 * dx - 0.28 * dy + 0.12 * distance + edge + dim;
+              brightness = Math.min(0.999, Math.max(0, brightness));
+              plot(col, row, zt + 0.04 * (1 - distance),
+                PETAL_SHADE[Math.floor(brightness * PETAL_SHADE.length)],
+                palette[Math.floor(brightness * palette.length)]);
+            } else {
+              const v = (1 - dy) / 2;
+              if (v < 0 || v > 1) continue;
+              const halfWidth = 0.62 * Math.sin(Math.PI * 0.5 * Math.min(1, v * 1.5 + 0.05));
+              if (halfWidth <= 0 || Math.abs(dx) > halfWidth) continue;
+              const xn = dx / halfWidth;
+              if (v > 0.72 + 0.28 * Math.cos(1.5 * Math.PI * xn) ** 2) continue;
+              const seam = Math.abs(Math.abs(xn) - 0.33) < 0.12 && v > 0.3 ? -0.25 : 0;
+              let brightness = 0.55 - 0.3 * xn + 0.1 * v + seam + dim;
+              brightness = Math.min(0.999, Math.max(0, brightness));
+              plot(col, row, zt + 0.03, PETAL_SHADE[Math.floor(brightness * PETAL_SHADE.length)],
+                palette[Math.floor(brightness * palette.length)]);
+            }
+          }
+        }
+      }
+
+      for (const [x, y, z, phase] of scene.babies) {
+        const [col, row, zt] = project(x, y, z);
+        const star = Math.sin(t * 2 + phase) > 0.6;
+        plot(col, row, zt + 0.02, star ? "*" : "·", star ? 231 : 255);
+      }
+
+      for (const [x, y, z, phase, speed] of scene.sparkles) {
+        const [col, row, zt] = project(x, y, z);
+        const twinkle = Math.sin(t * speed + phase);
+        if (twinkle > 0.85) plot(col, row, zt, "*", 231);
+        else if (twinkle > 0.4) plot(col, row, zt, "+", 225);
+        else if (twinkle > 0) plot(col, row, zt, "·", 218);
+      }
+
+      const messageRow = rows - 2;
+      const messageStart = Math.max(0, Math.floor((columns - MESSAGE.length) / 2));
+      const messageColors = [161, 168, 205, 211, 218, 225, 218, 211, 205, 168];
+      const shift = Math.trunc(t * 6);
+      for (let i = 0; i < MESSAGE.length; i++) {
+        if (messageStart + i < columns) {
+          chars[messageRow][messageStart + i] = MESSAGE[i];
+          colors[messageRow][messageStart + i] = messageColors[(i + shift) % messageColors.length];
+        }
+      }
+      const hintStart = Math.max(0, Math.floor((columns - HINT.length) / 2));
+      for (let i = 0; i < HINT.length; i++) {
+        if (hintStart + i < columns) {
+          chars[rows - 1][hintStart + i] = HINT[i];
+          colors[rows - 1][hintStart + i] = 238;
+        }
+      }
+
+      context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+      context.font = `${fontSize}px "Courier New", monospace`;
+      context.textBaseline = "top";
+      let previousColor = -1;
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < columns; col++) {
+          const character = chars[row][col];
+          if (character === " ") {
+            previousColor = -1;
+            continue;
+          }
+          const color = colors[row][col];
+          if (color !== previousColor) {
+            if (!colorCache.has(color)) colorCache.set(color, ansiColor(color));
+            context.fillStyle = colorCache.get(color);
+            previousColor = color;
+          }
+          context.fillText(character, col * cellWidth, row * cellHeight);
+        }
+      }
+    }
+
+    function animate(timestamp) {
+      if (paused) return;
+      animationId = requestAnimationFrame(animate);
+      if (timestamp - lastFrame < 1000 / FPS) return;
+      const now = timestamp / 1000;
+      const dt = lastTime ? Math.min(now - lastTime, 0.1) : 0;
+      lastTime = now;
+      lastFrame = timestamp;
+      elapsed += dt;
+      updateHearts(dt);
+      render(elapsed);
+    }
+
+    function setPaused(nextPaused) {
+      paused = nextPaused;
+      pauseButton.textContent = paused ? "Resume" : "Pause";
+      pauseButton.setAttribute("aria-pressed", String(paused));
+      if (paused) {
+        cancelAnimationFrame(animationId);
+      } else {
+        lastTime = 0;
+        lastFrame = 0;
+        animationId = requestAnimationFrame(animate);
+      }
+    }
+
+    pauseButton.addEventListener("click", () => setPaused(!paused));
+    const resizeObserver = new ResizeObserver(() => {
+      resizeCanvas();
+      render(elapsed);
+    });
+    resizeObserver.observe(canvas);
+    resizeCanvas();
+    render(0);
+    animationId = requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
